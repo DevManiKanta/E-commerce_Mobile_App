@@ -122,7 +122,14 @@ export default function ProfileScreen() {
           <Text style={styles.sectionTitle}>Settings</Text>
           <View style={styles.menuCard}>
             {menuItems.map((item, idx) => (
-              <Pressable key={item.route} style={styles.menuRow}>
+              <Pressable
+                key={item.route}
+                style={styles.menuRow}
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  router.push(`/${item.route}` as any);
+                }}
+              >
                 <View style={styles.menuLeft}>
                   <Feather name={item.icon} size={20} color={Colors.textSecondary} />
                   <Text style={styles.menuLabel}>{item.label}</Text>
@@ -143,7 +150,7 @@ export default function ProfileScreen() {
           </Pressable>
         )}
 
-        <Text style={styles.version}>FashionHub v1.0.0</Text>
+        <Text style={styles.version}>Eazy Bi Cart v1.0.0</Text>
       </ScrollView>
     </View>
   );

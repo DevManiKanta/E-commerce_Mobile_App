@@ -32,11 +32,11 @@ import { ProductCardSkeleton } from '@/components/ShimmerPlaceholder';
 import { useCart } from '@/contexts/CartContext';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const BANNER_GAP = 12;
+const BANNER_GAP = 16;
 const BANNER_PADDING = 16;
 const BANNER_WIDTH = SCREEN_WIDTH - BANNER_PADDING * 2;
 const BANNER_SNAP = BANNER_WIDTH + BANNER_GAP;
-const BANNER_HEIGHT = 190;
+const BANNER_HEIGHT = 200;
 
 function BannerCarousel() {
   const scrollRef = useRef<FlatList>(null);
@@ -72,36 +72,71 @@ function BannerCarousel() {
 
   const renderBanner = useCallback(
     ({ item: banner }: { item: (typeof banners)[0] }) => (
-      <Pressable style={bannerStyles.bannerWrap} activeOpacity={0.95}>
+      <Pressable style={bannerStyles.bannerWrap}>
         <Image
           source={{ uri: banner.image }}
           style={bannerStyles.bannerImage}
           contentFit="cover"
           transition={300}
         />
+        {/* Dark overlay for better text readability */}
+        <View style={bannerStyles.darkOverlay} />
+        
+        {/* Gradient overlay */}
         <LinearGradient
           colors={[
-            'rgba(0,0,0,0.05)',
-            banner.colorStart + 'CC',
-            banner.colorStart + 'EE',
+            'transparent',
+            'rgba(0,0,0,0.3)',
+            'rgba(0,0,0,0.7)',
           ]}
-          locations={[0, 0.5, 1]}
-          start={{ x: 1, y: 0 }}
-          end={{ x: 0, y: 1 }}
+          locations={[0, 0.4, 1]}
           style={bannerStyles.bannerGradient}
         />
+        
+        {/* Colored accent gradient */}
+        <LinearGradient
+          colors={[
+            'transparent',
+            banner.colorStart + '40',
+            banner.colorStart + '80',
+          ]}
+          locations={[0, 0.6, 1]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={bannerStyles.colorGradient}
+        />
+        
         <View style={bannerStyles.bannerContent}>
-          <View style={[bannerStyles.bannerBadge, { backgroundColor: banner.colorEnd + '40' }]}>
-            <Ionicons name={banner.icon as any} size={12} color={Colors.white} />
-            <Text style={bannerStyles.bannerBadgeText}>{banner.badge}</Text>
+          {/* Badge with glow effect */}
+          <View style={bannerStyles.badgeContainer}>
+            <View style={[bannerStyles.bannerBadge, { 
+              backgroundColor: Colors.white,
+              shadowColor: banner.colorStart,
+              shadowOffset: { width: 0, height: 0 },
+              shadowOpacity: 0.6,
+              shadowRadius: 8,
+              elevation: 8,
+            }]}>
+              <Ionicons name={banner.icon as any} size={13} color={banner.colorStart} />
+              <Text style={[bannerStyles.bannerBadgeText, { color: banner.colorStart }]}>
+                {banner.badge}
+              </Text>
+            </View>
           </View>
+          
+          {/* Title with better spacing */}
           <Text style={bannerStyles.bannerTitle}>{banner.title}</Text>
           <Text style={bannerStyles.bannerSubtitle}>{banner.subtitle}</Text>
+          
+          {/* Enhanced CTA button */}
           <View style={bannerStyles.shopNowBtn}>
             <Text style={bannerStyles.shopNowText}>Shop Now</Text>
-            <Ionicons name="arrow-forward" size={14} color={Colors.white} />
+            <Ionicons name="arrow-forward" size={16} color={Colors.white} />
           </View>
         </View>
+        
+        {/* Decorative corner element */}
+        <View style={[bannerStyles.cornerDecor, { backgroundColor: banner.colorEnd + '30' }]} />
       </Pressable>
     ),
     []
@@ -156,96 +191,121 @@ const bannerStyles = StyleSheet.create({
   bannerWrap: {
     width: BANNER_WIDTH,
     height: BANNER_HEIGHT,
-    borderRadius: 20,
+    borderRadius: 24,
     overflow: 'hidden',
     backgroundColor: Colors.shimmer,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 5,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+    elevation: 8,
   },
   bannerImage: {
     ...StyleSheet.absoluteFillObject,
     width: '100%',
     height: '100%',
   },
+  darkOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.15)',
+  },
   bannerGradient: {
     ...StyleSheet.absoluteFillObject,
+  },
+  colorGradient: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0.6,
   },
   bannerContent: {
     flex: 1,
     justifyContent: 'flex-end',
-    padding: 20,
+    padding: 24,
+    paddingBottom: 22,
+  },
+  badgeContainer: {
+    marginBottom: 10,
   },
   bannerBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 20,
-    marginBottom: 8,
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 24,
   },
   bannerBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontFamily: 'Poppins_700Bold',
-    color: Colors.white,
-    letterSpacing: 1,
+    letterSpacing: 0.8,
   },
   bannerTitle: {
-    fontSize: 26,
+    fontSize: 28,
     fontFamily: 'Poppins_700Bold',
     color: Colors.white,
-    lineHeight: 32,
-    textShadowColor: 'rgba(0,0,0,0.25)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
+    lineHeight: 34,
+    marginBottom: 4,
+    textShadowColor: 'rgba(0,0,0,0.4)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 8,
   },
   bannerSubtitle: {
-    fontSize: 14,
-    fontFamily: 'Poppins_400Regular',
-    color: 'rgba(255,255,255,0.9)',
-    marginTop: 2,
-    textShadowColor: 'rgba(0,0,0,0.2)',
+    fontSize: 15,
+    fontFamily: 'Poppins_500Medium',
+    color: 'rgba(255,255,255,0.95)',
+    marginBottom: 2,
+    textShadowColor: 'rgba(0,0,0,0.3)',
     textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
+    textShadowRadius: 4,
   },
   shopNowBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    gap: 6,
-    backgroundColor: 'rgba(255,255,255,0.25)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    marginTop: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
+    gap: 8,
+    backgroundColor: Colors.white,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 24,
+    marginTop: 14,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
   },
   shopNowText: {
-    fontSize: 13,
+    fontSize: 14,
     fontFamily: 'Poppins_600SemiBold',
-    color: Colors.white,
+    color: Colors.text,
+  },
+  cornerDecor: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: 100,
+    height: 100,
+    borderBottomLeftRadius: 100,
+    opacity: 0.3,
   },
   dotsRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 14,
-    gap: 6,
+    marginTop: 16,
+    gap: 8,
   },
   dot: {
-    width: 7,
-    height: 7,
+    width: 8,
+    height: 8,
     borderRadius: 4,
     backgroundColor: Colors.borderDark,
+    opacity: 0.5,
   },
   dotActive: {
     backgroundColor: Colors.primary,
-    width: 22,
+    width: 28,
     borderRadius: 4,
+    opacity: 1,
   },
 });
 
@@ -353,7 +413,9 @@ export default function HomeScreen() {
       </ScrollView>
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Trending Now</Text>
-        <Text style={styles.seeAll}>See All</Text>
+        <Pressable onPress={() => router.push('/(tabs)/categories')}>
+          <Text style={styles.seeAll}>See All</Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -376,8 +438,12 @@ export default function HomeScreen() {
     <View style={[styles.container, { paddingTop: insets.top + webTopInset }]}>
       <Animated.View style={[styles.header, headerAnimStyle]}>
         <View style={styles.headerLeft}>
-          <Ionicons name="storefront" size={24} color={Colors.primary} />
-          <Text style={styles.logoText}>FashionHub</Text>
+          <Image 
+            source={require('@/assets/images/icon.png')} 
+            style={styles.logoImage}
+            contentFit="contain"
+          />
+          <Text style={styles.logoText}>Eazy Bi Cart</Text>
         </View>
         <View style={styles.headerRight}>
           <Pressable
@@ -450,10 +516,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  logoImage: {
+    width: 40,
+    height: 40,
+  },
   logoText: {
-    fontSize: 20,
+    fontSize: 18,
     fontFamily: 'Poppins_700Bold',
-    color: Colors.primary,
+    color: '#001F54',
+    letterSpacing: 0.5,
   },
   headerRight: {
     flexDirection: 'row',

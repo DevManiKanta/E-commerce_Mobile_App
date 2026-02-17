@@ -41,6 +41,7 @@ export default function ProductDetailScreen() {
   const { addToCart, isInCart } = useCart();
   const { isInWishlist, addToWishlist, removeFromWishlist } = useWishlist();
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [descExpanded, setDescExpanded] = useState(false);
   const scrollY = useSharedValue(0);
@@ -230,6 +231,45 @@ export default function ProductDetailScreen() {
 
           <View style={styles.separator} />
 
+          {product.colors && product.colors.length > 0 && (
+            <>
+              <Text style={styles.sizeTitle}>Select Color</Text>
+              <View style={styles.colorRow}>
+                {product.colors.map((color) => (
+                  <Pressable
+                    key={color.name}
+                    style={[
+                      styles.colorChip,
+                      selectedColor === color.name && styles.colorChipActive,
+                    ]}
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      setSelectedColor(color.name);
+                    }}
+                  >
+                    <View
+                      style={[
+                        styles.colorCircle,
+                        { backgroundColor: color.hex },
+                        color.hex === '#FFFFFF' && styles.colorCircleWhite,
+                      ]}
+                    />
+                    {selectedColor === color.name && (
+                      <View style={styles.colorCheckmark}>
+                        <Ionicons name="checkmark" size={14} color={Colors.primary} />
+                      </View>
+                    )}
+                  </Pressable>
+                ))}
+              </View>
+              <Text style={styles.selectedColorText}>
+                {selectedColor || 'No color selected'}
+              </Text>
+
+              <View style={styles.separator} />
+            </>
+          )}
+
           <Pressable onPress={() => setDescExpanded(!descExpanded)}>
             <View style={styles.descHeader}>
               <Text style={styles.descTitle}>Product Details</Text>
@@ -264,19 +304,51 @@ export default function ProductDetailScreen() {
           {relatedProducts.length > 0 && (
             <>
               <View style={styles.separator} />
-              <Text style={styles.relatedTitle}>Similar Products</Text>
-              <FlatList
-                data={relatedProducts}
+              <View style={styles.relatedHeader}>
+                <Text style={styles.relatedTitle}>Similar Products</Text>
+                <Text style={styles.relatedSubtitle}>You might also like</Text>
+              </View>
+              <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                keyExtractor={item => item.id}
-                renderItem={({ item }) => (
-                  <View style={{ width: 160, marginRight: 10 }}>
-                    <ProductCard product={item} />
+                contentContainerStyle={styles.relatedProductsList}
+              >
+                {relatedProducts.map((item, index) => (
+                  <View key={item.id} style={styles.relatedProductWrapper}>
+                    <Pressable
+                      style={styles.relatedProductCard}
+                      onPress={() => router.push({ pathname: '/product/[id]', params: { id: item.id } })}
+                    >
+                      <Image
+                        source={{ uri: item.images[0] }}
+                        style={styles.relatedProductImage}
+                        contentFit="cover"
+                        transition={200}
+                      />
+                      <View style={styles.relatedProductInfo}>
+                        <Text style={styles.relatedProductBrand} numberOfLines={1}>
+                          {item.brand}
+                        </Text>
+                        <Text style={styles.relatedProductTitle} numberOfLines={2}>
+                          {item.title}
+                        </Text>
+                        <View style={styles.relatedProductPriceRow}>
+                          <Text style={styles.relatedProductPrice}>
+                            {'\u20B9'}{item.discountPrice.toLocaleString()}
+                          </Text>
+                          <Text style={styles.relatedProductOriginalPrice}>
+                            {'\u20B9'}{item.price.toLocaleString()}
+                          </Text>
+                        </View>
+                        <View style={styles.relatedProductRating}>
+                          <Ionicons name="star" size={12} color={Colors.star} />
+                          <Text style={styles.relatedProductRatingText}>{item.rating}</Text>
+                        </View>
+                      </View>
+                    </Pressable>
                   </View>
-                )}
-                contentContainerStyle={{ paddingRight: 16 }}
-              />
+                ))}
+              </ScrollView>
             </>
           )}
         </View>
@@ -497,6 +569,58 @@ const styles = StyleSheet.create({
     color: Colors.primary,
     fontFamily: 'Poppins_600SemiBold',
   },
+  colorRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  colorChip: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    borderWidth: 2,
+    borderColor: Colors.borderDark,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  colorChipActive: {
+    borderColor: Colors.primary,
+    borderWidth: 2.5,
+  },
+  colorCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  colorCircleWhite: {
+    borderWidth: 1,
+    borderColor: Colors.borderDark,
+  },
+  colorCheckmark: {
+    position: 'absolute',
+    bottom: -2,
+    right: -2,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: Colors.white,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: Colors.primary,
+  },
+  selectedColorText: {
+    fontSize: 13,
+    fontFamily: 'Poppins_500Medium',
+    color: Colors.textSecondary,
+    marginTop: 8,
+  },
   descHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -530,11 +654,86 @@ const styles = StyleSheet.create({
     fontFamily: 'Poppins_400Regular',
     color: Colors.textTertiary,
   },
+  relatedHeader: {
+    marginBottom: 16,
+  },
   relatedTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontFamily: 'Poppins_600SemiBold',
     color: Colors.text,
-    marginBottom: 12,
+  },
+  relatedSubtitle: {
+    fontSize: 13,
+    fontFamily: 'Poppins_400Regular',
+    color: Colors.textSecondary,
+    marginTop: 2,
+  },
+  relatedProductsList: {
+    paddingRight: 16,
+    gap: 12,
+  },
+  relatedProductWrapper: {
+    width: 160,
+  },
+  relatedProductCard: {
+    backgroundColor: Colors.white,
+    borderRadius: 12,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  relatedProductImage: {
+    width: '100%',
+    height: 160,
+    backgroundColor: Colors.shimmer,
+  },
+  relatedProductInfo: {
+    padding: 12,
+  },
+  relatedProductBrand: {
+    fontSize: 11,
+    fontFamily: 'Poppins_500Medium',
+    color: Colors.textTertiary,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  relatedProductTitle: {
+    fontSize: 13,
+    fontFamily: 'Poppins_500Medium',
+    color: Colors.text,
+    marginTop: 4,
+    lineHeight: 18,
+  },
+  relatedProductPriceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 8,
+  },
+  relatedProductPrice: {
+    fontSize: 15,
+    fontFamily: 'Poppins_600SemiBold',
+    color: Colors.text,
+  },
+  relatedProductOriginalPrice: {
+    fontSize: 12,
+    fontFamily: 'Poppins_400Regular',
+    color: Colors.textTertiary,
+    textDecorationLine: 'line-through',
+  },
+  relatedProductRating: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 6,
+  },
+  relatedProductRatingText: {
+    fontSize: 12,
+    fontFamily: 'Poppins_500Medium',
+    color: Colors.textSecondary,
   },
   bottomBar: {
     position: 'absolute',

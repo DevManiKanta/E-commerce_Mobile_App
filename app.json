@@ -1,24 +1,23 @@
 {
   "expo": {
-    "name": "FashionHub",
-    "slug": "fashionhub",
+    "name": "Eazy Bi Cart",
+    "slug": "eazybicart",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "fashionhub",
+    "scheme": "eazybicart",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/images/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.fashionhub"
+      "bundleIdentifier": "com.eazybicart"
     },
     "android": {
-      "package": "com.fashionhub",
+      "package": "com.eazybicart",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/icon.png"

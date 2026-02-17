@@ -9,6 +9,7 @@ export interface Product {
   category: string;
   description: string;
   sizes: string[];
+  colors?: { name: string; hex: string }[];
 }
 
 export const categories = ['All', 'Men', 'Women', 'Kids', 'Footwear', 'Accessories'];
@@ -71,6 +72,12 @@ export const products: Product[] = [
     category: 'Men',
     description: 'A stylish slim fit casual shirt perfect for everyday wear. Made with premium cotton blend fabric that ensures comfort throughout the day. Features a modern collar design and a relaxed yet tailored fit.',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    colors: [
+      { name: 'Blue', hex: '#4A90E2' },
+      { name: 'White', hex: '#FFFFFF' },
+      { name: 'Black', hex: '#000000' },
+      { name: 'Navy', hex: '#001F54' },
+    ],
   },
   {
     id: '2',
@@ -86,6 +93,11 @@ export const products: Product[] = [
     category: 'Women',
     description: 'Beautiful floral print maxi dress with a flowing silhouette. Features a flattering V-neckline, adjustable waist tie, and a gorgeous all-over floral pattern that is perfect for brunch or weekend outings.',
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
+    colors: [
+      { name: 'Floral Pink', hex: '#FFB6C1' },
+      { name: 'Floral Blue', hex: '#87CEEB' },
+      { name: 'Floral Yellow', hex: '#FFD700' },
+    ],
   },
   {
     id: '3',
@@ -101,6 +113,11 @@ export const products: Product[] = [
     category: 'Men',
     description: 'Timeless classic denim jacket crafted from premium washed denim. Features traditional button closure, chest pockets, and adjustable waist tabs. A wardrobe essential that pairs with everything.',
     sizes: ['S', 'M', 'L', 'XL'],
+    colors: [
+      { name: 'Light Blue', hex: '#ADD8E6' },
+      { name: 'Dark Blue', hex: '#00008B' },
+      { name: 'Black', hex: '#000000' },
+    ],
   },
   {
     id: '4',
@@ -116,6 +133,12 @@ export const products: Product[] = [
     category: 'Footwear',
     description: 'High-performance running sneakers with responsive cushioning and breathable mesh upper. Designed for comfort during long runs with an ergonomic sole that provides excellent traction.',
     sizes: ['6', '7', '8', '9', '10', '11'],
+    colors: [
+      { name: 'Black/White', hex: '#000000' },
+      { name: 'Red/White', hex: '#FF0000' },
+      { name: 'Blue/White', hex: '#0000FF' },
+      { name: 'Grey', hex: '#808080' },
+    ],
   },
   {
     id: '5',
@@ -131,6 +154,13 @@ export const products: Product[] = [
     category: 'Men',
     description: 'Comfortable cotton t-shirt with a unique graphic print. Made from 100% organic cotton for a soft feel against the skin. Features a regular fit that looks great on all body types.',
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+    colors: [
+      { name: 'White', hex: '#FFFFFF' },
+      { name: 'Black', hex: '#000000' },
+      { name: 'Grey', hex: '#808080' },
+      { name: 'Navy', hex: '#001F54' },
+      { name: 'Red', hex: '#FF0000' },
+    ],
   },
   {
     id: '6',
