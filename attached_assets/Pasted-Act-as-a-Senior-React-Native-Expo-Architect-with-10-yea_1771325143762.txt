@@ -1,0 +1,254 @@
+Act as a Senior React Native + Expo Architect with 10+ years of experience building large-scale, high-performance ecommerce applications serving 1M+ users.
+
+Build a production-ready Ecommerce Mobile Application similar to Myntra with enterprise-level architecture, performance optimization, clean code standards, and professional UI/UX.
+
+APP NAME: FashionHub
+
+------------------------------------------
+TECH STACK REQUIREMENTS
+------------------------------------------
+
+- React Native (Expo latest SDK)
+- TypeScript (strict mode enabled)
+- Functional Components only
+- React Navigation (Native Stack + Bottom Tabs)
+- Context API with useReducer (NOT plain useState)
+- React Native Reanimated 3
+- React Native Gesture Handler
+- Expo Vector Icons (Feather, Ionicons, MaterialCommunityIcons)
+- Feature-based scalable folder structure
+- Static JSON data (simulate backend with pagination)
+
+------------------------------------------
+ARCHITECTURE REQUIREMENTS (MUST FOLLOW)
+------------------------------------------
+
+Use Feature-Based Architecture:
+
+src/
+ ├── app/
+ │    ├── navigation/
+ │    ├── providers/
+ │
+ ├── features/
+ │    ├── auth/
+ │    ├── home/
+ │    ├── product/
+ │    ├── cart/
+ │    ├── wishlist/
+ │    ├── profile/
+ │
+ ├── shared/
+ │    ├── components/
+ │    ├── hooks/
+ │    ├── theme/
+ │    ├── constants/
+ │    ├── utils/
+ │
+ ├── services/
+ │    ├── storage/
+ │
+ ├── data/
+ ├── assets/
+
+Rules:
+- Separate business logic from UI
+- Use custom hooks for complex logic
+- Reusable shared components
+- Centralized theme system
+- No inline heavy logic in JSX
+- Memoize components where necessary
+- Avoid unnecessary re-renders
+
+------------------------------------------
+CORE FEATURES
+------------------------------------------
+
+1️⃣ AUTH FLOW
+- Animated Splash Screen (logo scale + fade animation)
+- Onboarding with horizontal swipe (Reanimated)
+- Login & Signup with validation
+- Smooth input focus animations
+- Proper error handling UI
+
+2️⃣ BOTTOM TAB NAVIGATION
+Tabs:
+- Home
+- Categories
+- Wishlist
+- Cart
+- Profile
+
+Animated tab transitions.
+Active tab highlight animation.
+
+3️⃣ HOME SCREEN
+- Animated shrinking header on scroll
+- Search bar with animated focus effect
+- Auto sliding banner carousel
+- Horizontal category FlatList
+- 2-column responsive product grid
+- Product card scale animation on press
+- Shimmer skeleton loader
+- Infinite scroll pagination (load 6 items per batch)
+
+4️⃣ PRODUCT DETAILS SCREEN
+- Swipeable image carousel
+- Animated header (fade on scroll)
+- Price, discount, rating
+- Size selection chips (animated selection)
+- Add to Cart button (scale + ripple animation)
+- Add to Wishlist button
+- Expandable description
+- Related products horizontal list
+
+5️⃣ SEARCH SYSTEM
+- Real-time filtering
+- Debounced search
+- Animated dropdown suggestions
+- Sort (Low → High, High → Low)
+- Filter by category & price
+- Recent searches saved in local storage
+
+6️⃣ CART SYSTEM
+- Quantity increment/decrement
+- Swipe-to-delete using Gesture Handler
+- Animated removal
+- Total price calculation (memoized)
+- Checkout button
+- Empty cart animated state
+
+7️⃣ WISHLIST
+- Grid layout
+- Remove item
+- Move to cart
+- Prevent duplicates
+
+8️⃣ PROFILE
+- User info UI
+- Static order history
+- Logout button
+- Settings UI
+
+------------------------------------------
+STATE MANAGEMENT (IMPORTANT)
+------------------------------------------
+
+Use Context + useReducer pattern:
+
+AuthContext
+CartContext
+WishlistContext
+
+Cart reducer must:
+- Add item
+- Remove item
+- Update quantity
+- Prevent duplicates
+- Calculate totals efficiently
+- Use memoized selectors
+
+------------------------------------------
+PAGINATION SYSTEM (PRODUCTION STYLE)
+------------------------------------------
+
+Simulate server-side pagination:
+
+- Load 6 products per batch
+- Use FlatList onEndReached
+- Show shimmer while loading
+- Stop when no more data
+- Prevent multiple simultaneous loads
+- Optimize with:
+  - initialNumToRender
+  - windowSize
+  - removeClippedSubviews
+  - keyExtractor
+  - getItemLayout (if possible)
+
+------------------------------------------
+PERFORMANCE OPTIMIZATION
+------------------------------------------
+
+- React.memo for ProductCard
+- useCallback for handlers
+- useMemo for computed values
+- No anonymous functions inside FlatList renderItem
+- Lazy load images
+- Avoid prop drilling
+- Use context selectors to prevent re-renders
+
+------------------------------------------
+UI / UX REQUIREMENTS
+------------------------------------------
+
+Theme:
+- White background
+- Pink primary accent (#FF3F6C style)
+- Soft shadows
+- Rounded cards (borderRadius 18)
+- Clean typography hierarchy
+- Consistent spacing system
+
+Micro-interactions:
+- Button press scale animation
+- Fade + slide screen transitions
+- Card fade-in animation
+- Smooth tab animation
+- Add-to-cart success animation
+
+------------------------------------------
+STATIC DATA FORMAT
+------------------------------------------
+
+Create 20 products across:
+
+- Men
+- Women
+- Kids
+- Footwear
+- Accessories
+
+Structure:
+
+{
+  id: string,
+  title: string,
+  brand: string,
+  price: number,
+  discountPrice: number,
+  rating: number,
+  images: string[],
+  category: string,
+  description: string,
+  sizes: string[]
+}
+
+------------------------------------------
+RESPONSIVENESS
+------------------------------------------
+
+- Works on small and large phones
+- Flex-based layout
+- No hardcoded widths
+- Adaptive font scaling
+- Proper safe area handling
+
+------------------------------------------
+DELIVERABLE FORMAT
+------------------------------------------
+
+Generate:
+
+1. Navigation setup
+2. Context + reducers
+3. Sample static data
+4. Reusable components
+5. All screens
+6. Styles using StyleSheet
+7. Clean TypeScript types
+8. Modular production-ready code
+
+The output must look like it was written by a senior engineer working on a high-scale ecommerce app.
+
+Code must be clean, readable, modular, and optimized.
