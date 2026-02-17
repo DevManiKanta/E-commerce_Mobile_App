@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { Image } from 'expo-image';
 import { Ionicons, Feather } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
@@ -31,56 +32,109 @@ import { ProductCardSkeleton } from '@/components/ShimmerPlaceholder';
 import { useCart } from '@/contexts/CartContext';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const BANNER_HEIGHT = 160;
+const BANNER_WIDTH = SCREEN_WIDTH - 32;
+const BANNER_HEIGHT = 190;
 
 function BannerCarousel() {
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<FlatList>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const autoPlayRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const startAutoPlay = useCallback(() => {
+    if (autoPlayRef.current) clearInterval(autoPlayRef.current);
+    autoPlayRef.current = setInterval(() => {
+      setActiveIndex(prev => {
+        const next = (prev + 1) % banners.length;
+        scrollRef.current?.scrollToIndex({ index: next, animated: true });
+        return next;
+      });
+    }, 3500);
+  }, []);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      const nextIndex = (activeIndex + 1) % banners.length;
-      scrollRef.current?.scrollTo({ x: nextIndex * (SCREEN_WIDTH - 32), animated: true });
-      setActiveIndex(nextIndex);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [activeIndex]);
+    startAutoPlay();
+    return () => {
+      if (autoPlayRef.current) clearInterval(autoPlayRef.current);
+    };
+  }, [startAutoPlay]);
 
-  const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const index = Math.round(e.nativeEvent.contentOffset.x / (SCREEN_WIDTH - 32));
-    setActiveIndex(index);
-  }, []);
+  const handleScrollEnd = useCallback(
+    (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const idx = Math.round(e.nativeEvent.contentOffset.x / BANNER_WIDTH);
+      setActiveIndex(idx);
+      startAutoPlay();
+    },
+    [startAutoPlay]
+  );
+
+  const renderBanner = useCallback(
+    ({ item: banner }: { item: (typeof banners)[0] }) => (
+      <Pressable style={bannerStyles.bannerWrap} activeOpacity={0.95}>
+        <Image
+          source={{ uri: banner.image }}
+          style={bannerStyles.bannerImage}
+          contentFit="cover"
+          transition={300}
+        />
+        <LinearGradient
+          colors={[
+            'rgba(0,0,0,0.05)',
+            banner.colorStart + 'CC',
+            banner.colorStart + 'EE',
+          ]}
+          locations={[0, 0.5, 1]}
+          start={{ x: 1, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={bannerStyles.bannerGradient}
+        />
+        <View style={bannerStyles.bannerContent}>
+          <View style={[bannerStyles.bannerBadge, { backgroundColor: banner.colorEnd + '40' }]}>
+            <Ionicons name={banner.icon as any} size={12} color={Colors.white} />
+            <Text style={bannerStyles.bannerBadgeText}>{banner.badge}</Text>
+          </View>
+          <Text style={bannerStyles.bannerTitle}>{banner.title}</Text>
+          <Text style={bannerStyles.bannerSubtitle}>{banner.subtitle}</Text>
+          <View style={bannerStyles.shopNowBtn}>
+            <Text style={bannerStyles.shopNowText}>Shop Now</Text>
+            <Ionicons name="arrow-forward" size={14} color={Colors.white} />
+          </View>
+        </View>
+      </Pressable>
+    ),
+    []
+  );
 
   return (
     <View style={bannerStyles.container}>
-      <ScrollView
+      <FlatList
         ref={scrollRef}
+        data={banners}
+        renderItem={renderBanner}
+        keyExtractor={item => item.id}
         horizontal
-        pagingEnabled
+        pagingEnabled={false}
         showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={handleScroll}
+        snapToInterval={BANNER_WIDTH}
         decelerationRate="fast"
-        snapToInterval={SCREEN_WIDTH - 32}
-        contentContainerStyle={{ paddingHorizontal: 0 }}
-      >
-        {banners.map((banner) => (
-          <View
-            key={banner.id}
-            style={[bannerStyles.banner, { backgroundColor: banner.color, width: SCREEN_WIDTH - 32 }]}
-          >
-            <Text style={bannerStyles.bannerTitle}>{banner.title}</Text>
-            <Text style={bannerStyles.bannerSubtitle}>{banner.subtitle}</Text>
-            <View style={bannerStyles.bannerDecor}>
-              <Ionicons name="pricetag" size={60} color="rgba(255,255,255,0.15)" />
-            </View>
-          </View>
-        ))}
-      </ScrollView>
-      <View style={bannerStyles.dots}>
+        onMomentumScrollEnd={handleScrollEnd}
+        onScrollBeginDrag={() => {
+          if (autoPlayRef.current) clearInterval(autoPlayRef.current);
+        }}
+        contentContainerStyle={bannerStyles.bannerList}
+        getItemLayout={(_, index) => ({
+          length: BANNER_WIDTH,
+          offset: BANNER_WIDTH * index,
+          index,
+        })}
+      />
+      <View style={bannerStyles.dotsRow}>
         {banners.map((_, i) => (
           <View
             key={i}
-            style={[bannerStyles.dot, i === activeIndex && bannerStyles.dotActive]}
+            style={[
+              bannerStyles.dot,
+              i === activeIndex && bannerStyles.dotActive,
+            ]}
           />
         ))}
       </View>
@@ -89,47 +143,100 @@ function BannerCarousel() {
 }
 
 const bannerStyles = StyleSheet.create({
-  container: { marginTop: 12 },
-  banner: {
-    height: BANNER_HEIGHT,
-    borderRadius: 16,
-    marginHorizontal: 0,
-    padding: 24,
-    justifyContent: 'center',
-    overflow: 'hidden',
+  container: {
+    marginTop: 16,
   },
-  bannerTitle: {
-    fontSize: 24,
+  bannerList: {
+    paddingLeft: 0,
+  },
+  bannerWrap: {
+    width: BANNER_WIDTH,
+    height: BANNER_HEIGHT,
+    borderRadius: 20,
+    overflow: 'hidden',
+    backgroundColor: Colors.shimmer,
+  },
+  bannerImage: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
+  },
+  bannerGradient: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  bannerContent: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    padding: 20,
+  },
+  bannerBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 20,
+    marginBottom: 8,
+  },
+  bannerBadgeText: {
+    fontSize: 10,
     fontFamily: 'Poppins_700Bold',
     color: Colors.white,
+    letterSpacing: 1,
+  },
+  bannerTitle: {
+    fontSize: 26,
+    fontFamily: 'Poppins_700Bold',
+    color: Colors.white,
+    lineHeight: 32,
+    textShadowColor: 'rgba(0,0,0,0.25)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   bannerSubtitle: {
     fontSize: 14,
     fontFamily: 'Poppins_400Regular',
-    color: 'rgba(255,255,255,0.85)',
-    marginTop: 4,
+    color: 'rgba(255,255,255,0.9)',
+    marginTop: 2,
+    textShadowColor: 'rgba(0,0,0,0.2)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
   },
-  bannerDecor: {
-    position: 'absolute',
-    right: 20,
-    bottom: 20,
+  shopNowBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    backgroundColor: 'rgba(255,255,255,0.25)',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
   },
-  dots: {
+  shopNowText: {
+    fontSize: 13,
+    fontFamily: 'Poppins_600SemiBold',
+    color: Colors.white,
+  },
+  dotsRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 10,
+    marginTop: 14,
     gap: 6,
   },
   dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 7,
+    height: 7,
+    borderRadius: 4,
     backgroundColor: Colors.borderDark,
   },
   dotActive: {
     backgroundColor: Colors.primary,
-    width: 20,
-    borderRadius: 3,
+    width: 22,
+    borderRadius: 4,
   },
 });
 

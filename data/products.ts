@@ -14,10 +14,46 @@ export interface Product {
 export const categories = ['All', 'Men', 'Women', 'Kids', 'Footwear', 'Accessories'];
 
 export const banners = [
-  { id: '1', title: 'Summer Sale', subtitle: 'Up to 60% Off', color: '#FF3F6C' },
-  { id: '2', title: 'New Arrivals', subtitle: 'Fresh Styles Daily', color: '#FF905A' },
-  { id: '3', title: 'Trending Now', subtitle: 'Top Picks for You', color: '#7C3AED' },
-  { id: '4', title: 'Flat 40% Off', subtitle: 'Premium Brands', color: '#0EA5E9' },
+  {
+    id: '1',
+    title: 'Summer Sale',
+    subtitle: 'Up to 60% Off on Top Brands',
+    badge: 'LIMITED TIME',
+    colorStart: '#FF3F6C',
+    colorEnd: '#FF6B8A',
+    image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600',
+    icon: 'flame' as const,
+  },
+  {
+    id: '2',
+    title: 'New Arrivals',
+    subtitle: 'Fresh Styles Added Daily',
+    badge: 'JUST IN',
+    colorStart: '#FF905A',
+    colorEnd: '#FFBD59',
+    image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=600',
+    icon: 'sparkles' as const,
+  },
+  {
+    id: '3',
+    title: 'Trending Now',
+    subtitle: 'Curated Top Picks for You',
+    badge: 'HOT',
+    colorStart: '#7C3AED',
+    colorEnd: '#A78BFA',
+    image: 'https://images.unsplash.com/photo-1445205170230-053b83016050?w=600',
+    icon: 'trending-up' as const,
+  },
+  {
+    id: '4',
+    title: 'Premium Brands',
+    subtitle: 'Flat 40% Off Everything',
+    badge: 'EXCLUSIVE',
+    colorStart: '#0EA5E9',
+    colorEnd: '#38BDF8',
+    image: 'https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?w=600',
+    icon: 'diamond' as const,
+  },
 ];
 
 export const products: Product[] = [
