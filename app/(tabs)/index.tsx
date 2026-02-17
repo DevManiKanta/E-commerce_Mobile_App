@@ -32,7 +32,10 @@ import { ProductCardSkeleton } from '@/components/ShimmerPlaceholder';
 import { useCart } from '@/contexts/CartContext';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const BANNER_WIDTH = SCREEN_WIDTH - 32;
+const BANNER_GAP = 12;
+const BANNER_PADDING = 16;
+const BANNER_WIDTH = SCREEN_WIDTH - BANNER_PADDING * 2;
+const BANNER_SNAP = BANNER_WIDTH + BANNER_GAP;
 const BANNER_HEIGHT = 190;
 
 function BannerCarousel() {
@@ -60,7 +63,7 @@ function BannerCarousel() {
 
   const handleScrollEnd = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const idx = Math.round(e.nativeEvent.contentOffset.x / BANNER_WIDTH);
+      const idx = Math.round(e.nativeEvent.contentOffset.x / BANNER_SNAP);
       setActiveIndex(idx);
       startAutoPlay();
     },
@@ -114,16 +117,17 @@ function BannerCarousel() {
         horizontal
         pagingEnabled={false}
         showsHorizontalScrollIndicator={false}
-        snapToInterval={BANNER_WIDTH}
+        snapToInterval={BANNER_SNAP}
         decelerationRate="fast"
         onMomentumScrollEnd={handleScrollEnd}
         onScrollBeginDrag={() => {
           if (autoPlayRef.current) clearInterval(autoPlayRef.current);
         }}
         contentContainerStyle={bannerStyles.bannerList}
+        ItemSeparatorComponent={() => <View style={{ width: BANNER_GAP }} />}
         getItemLayout={(_, index) => ({
           length: BANNER_WIDTH,
-          offset: BANNER_WIDTH * index,
+          offset: BANNER_SNAP * index,
           index,
         })}
       />
@@ -147,7 +151,7 @@ const bannerStyles = StyleSheet.create({
     marginTop: 16,
   },
   bannerList: {
-    paddingLeft: 0,
+    paddingHorizontal: BANNER_PADDING,
   },
   bannerWrap: {
     width: BANNER_WIDTH,
@@ -155,6 +159,11 @@ const bannerStyles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: Colors.shimmer,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 5,
   },
   bannerImage: {
     ...StyleSheet.absoluteFillObject,
