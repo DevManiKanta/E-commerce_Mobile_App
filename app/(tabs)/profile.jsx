@@ -10,7 +10,7 @@ const menuItems = [
     { icon: 'package', label: 'My Orders', route: 'orders' },
     { icon: 'map-pin', label: 'Saved Addresses', route: 'addresses' },
     // { icon: 'credit-card', label: 'Payment Methods', route: 'payments' },
-    // { icon: 'bell', label: 'Notifications', route: 'notifications' },
+    { icon: 'bell', label: 'Notifications', route: 'notifications' },
     // { icon: 'help-circle', label: 'Help & Support', route: 'help' },
     { icon: 'info', label: 'About', route: 'about' },
 ];

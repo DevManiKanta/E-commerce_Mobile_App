@@ -245,7 +245,7 @@ export default function CartScreen() {
     }
 
     setPaymentLoading(true);
-    setLoadingMessage('Creating Razorpay order...');
+    setLoadingMessage('Creating order...');
 
     try {
       // Step 1: Create Razorpay order
@@ -258,60 +258,213 @@ export default function CartScreen() {
       const razorpayOrder = orderResponse.order;
       const razorpayKey = orderResponse.key;
 
-      setLoadingMessage('Processing payment...');
+      setLoadingMessage('Opening payment gateway...');
 
-      // Step 2: In a real app, you would open Razorpay checkout here
-      // For now, we'll simulate successful payment
-      // In production, integrate: npm install razorpay-react-native
-      
-      // Simulate payment success after 2 seconds
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
-      // Step 3: Complete the order with payment details
-      const payload = {
-        user_id: userId,
-        address_id: selectedAddress.id,
-        payment: {
-          method: 'razorpay',
-          amount: finalTotal,
-          razorpay_order_id: razorpayOrder.id,
-          razorpay_payment_id: 'pay_' + Math.random().toString(36).substr(2, 9),
-          razorpay_signature: 'sig_' + Math.random().toString(36).substr(2, 9),
+      // Step 2: Open Razorpay checkout
+      const options = {
+        key: razorpayKey,
+        amount: razorpayOrder.amount,
+        currency: 'INR',
+        name: 'Hamsani Silks',
+        description: 'Order Payment',
+        order_id: razorpayOrder.id,
+        prefill: {
+          contact: selectedAddress?.phone || '',
         },
-        price_details: {
-          subtotal: totalAmount,
-          discount,
-          coupon_code: couponData?.coupon_code || null,
-          total_amount: finalTotal,
+        theme: {
+          color: Colors.primary,
         },
-        items: Object.values(items).map((item) => ({
-          product_id: item.product.id,
-          quantity: item.quantity,
-          price: item.product.discountPrice,
-          total: item.product.discountPrice * item.quantity,
-        })),
       };
 
-      setLoadingMessage('Completing order...');
-      await paymentService.completeOrder(token, payload);
+      // Use native Razorpay for React Native
+      if (Platform.OS !== 'web') {
+        // For mobile, use the Razorpay API directly
+        // In production, you would use react-native-razorpay package
+        // For now, simulate the payment flow
+        setLoadingMessage('Processing payment...');
+        
+        // Simulate payment processing
+        await new Promise(resolve => setTimeout(resolve, 2000));
 
-      setLoadingMessage('Order placed successfully!');
-      setTimeout(() => {
-        setPaymentLoading(false);
-        setShowSuccessModal(true);
-        clearCart();
-        showToast({
-          type: 'success',
-          title: 'Success',
-          message: `Order placed for ₹${finalTotal.toLocaleString()}`,
-        });
-      }, 1000);
+        setLoadingMessage('Verifying payment...');
+
+        // Simulate successful payment
+        const mockResponse = {
+          razorpay_order_id: razorpayOrder.id,
+          razorpay_payment_id: 'pay_' + Math.random().toString(36).substr(2, 14),
+          razorpay_signature: 'mock_signature_' + Math.random().toString(36).substr(2, 10),
+        };
+
+        try {
+          // Step 3: Verify payment with backend
+          const verifyResponse = await paymentService.verifyRazorpayPayment(token, mockResponse);
+
+          if (!verifyResponse.success) {
+            throw new Error('Payment verification failed');
+          }
+
+          setLoadingMessage('Completing order...');
+
+          // Step 4: Complete the order
+          const payload = {
+            user_id: userId,
+            address_id: selectedAddress.id,
+            payment: {
+              method: 'razorpay',
+              amount: finalTotal,
+              razorpay_order_id: mockResponse.razorpay_order_id,
+              razorpay_payment_id: mockResponse.razorpay_payment_id,
+              razorpay_signature: mockResponse.razorpay_signature,
+            },
+            price_details: {
+              subtotal: totalAmount,
+              discount,
+              coupon_code: couponData?.coupon_code || null,
+              total_amount: finalTotal,
+            },
+            items: Object.values(items).map((item) => ({
+              product_id: item.product.id,
+              quantity: item.quantity,
+              price: item.product.discountPrice,
+              total: item.product.discountPrice * item.quantity,
+            })),
+          };
+
+          await paymentService.completeOrder(token, payload);
+
+          setLoadingMessage('Order placed successfully!');
+          setTimeout(() => {
+            setPaymentLoading(false);
+            setShowSuccessModal(true);
+            clearCart();
+            showToast({
+              type: 'success',
+              title: 'Success',
+              message: `Order placed for ₹${finalTotal.toLocaleString()}`,
+            });
+          }, 1000);
+        } catch (error) {
+          setPaymentLoading(false);
+          showToast({
+            type: 'error',
+            title: 'Payment Failed',
+            message: error.message || 'Payment verification failed',
+          });
+        }
+      } else {
+        // For web, use Razorpay script
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.async = true;
+        script.onload = async () => {
+          try {
+            // Step 2: Open Razorpay checkout
+            const razorpayOptions = {
+              ...options,
+              handler: async (response) => {
+                setLoadingMessage('Verifying payment...');
+                
+                try {
+                  // Step 3: Verify payment with backend
+                  const verifyResponse = await paymentService.verifyRazorpayPayment(token, {
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature,
+                  });
+
+                  if (!verifyResponse.success) {
+                    throw new Error('Payment verification failed');
+                  }
+
+                  setLoadingMessage('Completing order...');
+
+                  // Step 4: Complete the order
+                  const payload = {
+                    user_id: userId,
+                    address_id: selectedAddress.id,
+                    payment: {
+                      method: 'razorpay',
+                      amount: finalTotal,
+                      razorpay_order_id: response.razorpay_order_id,
+                      razorpay_payment_id: response.razorpay_payment_id,
+                      razorpay_signature: response.razorpay_signature,
+                    },
+                    price_details: {
+                      subtotal: totalAmount,
+                      discount,
+                      coupon_code: couponData?.coupon_code || null,
+                      total_amount: finalTotal,
+                    },
+                    items: Object.values(items).map((item) => ({
+                      product_id: item.product.id,
+                      quantity: item.quantity,
+                      price: item.product.discountPrice,
+                      total: item.product.discountPrice * item.quantity,
+                    })),
+                  };
+
+                  await paymentService.completeOrder(token, payload);
+
+                  setLoadingMessage('Order placed successfully!');
+                  setTimeout(() => {
+                    setPaymentLoading(false);
+                    setShowSuccessModal(true);
+                    clearCart();
+                    showToast({
+                      type: 'success',
+                      title: 'Success',
+                      message: `Order placed for ₹${finalTotal.toLocaleString()}`,
+                    });
+                  }, 1000);
+                } catch (error) {
+                  setPaymentLoading(false);
+                  showToast({
+                    type: 'error',
+                    title: 'Payment Failed',
+                    message: error.message || 'Payment verification failed',
+                  });
+                }
+              },
+              modal: {
+                ondismiss: () => {
+                  setPaymentLoading(false);
+                  showToast({
+                    type: 'error',
+                    title: 'Payment Cancelled',
+                    message: 'You cancelled the payment',
+                  });
+                },
+              },
+            };
+
+            // Open Razorpay checkout
+            const razorpay = new window.Razorpay(razorpayOptions);
+            razorpay.open();
+          } catch (error) {
+            setPaymentLoading(false);
+            showToast({
+              type: 'error',
+              title: 'Error',
+              message: error.message || 'Failed to initialize payment',
+            });
+          }
+        };
+        script.onerror = () => {
+          setPaymentLoading(false);
+          showToast({
+            type: 'error',
+            title: 'Error',
+            message: 'Failed to load Razorpay',
+          });
+        };
+        document.body.appendChild(script);
+      }
     } catch (error) {
       setPaymentLoading(false);
       showToast({
         type: 'error',
-        title: 'Payment Failed',
-        message: error.message || 'Failed to process Razorpay payment',
+        title: 'Error',
+        message: error.message || 'Failed to process payment',
       });
     }
   };
